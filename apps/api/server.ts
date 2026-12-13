@@ -92,10 +92,13 @@ async function init() {
         );
       for (const branch of ["Central", "North"]) {
         if (showcase) {
-          await sql(
-            "insert into events(h,branch,actor,action,changes) values($1,$2,'system','Showcase',$3)",
-            [h, branch, JSON.stringify(generate(h, branch))],
-          );
+          const demoRecords = generate(h, branch);
+          for (let offset = 0; offset < demoRecords.length; offset += 100) {
+            await sql(
+              "insert into events(h,branch,actor,action,changes) values($1,$2,'system','Showcase',$3)",
+              [h, branch, JSON.stringify(demoRecords.slice(offset, offset + 100))],
+            );
+          }
           continue;
         }
         const changes: Row[] = [];
@@ -398,3 +401,4 @@ if (showcase) {
   listenForStop(Number(process.env.PORT || 4301));
 }
 console.log("Reddy’s CareSuite ready");
+
