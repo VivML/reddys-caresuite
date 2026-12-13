@@ -28,7 +28,7 @@
   "type": "module",
   "scripts": {
     "check": "tsc",
-    "build": "vite build apps/web --outDir ../../dist --emptyOutDir",
+    "build": "vite build apps/web --outDir ../../dist --emptyOutDir && node apps/api/build-template.mjs",
     "start": "tsx apps/api/server.ts",
     "test": "node --import tsx tests/showcase.mjs && node tests/smoke.mjs",
     "showcase": "node --import tsx apps/api/server.ts --showcase",
@@ -39,3 +39,4 @@
     "prettier": "^3.10.2"
   }
 }
+

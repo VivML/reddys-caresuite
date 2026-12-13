@@ -21,7 +21,13 @@ const proc = spawn(
 let browser;
 try {
   await Promise.race([
-    once(proc.stdout, "data"),
+    new Promise((resolve) => {
+      let output = "";
+      proc.stdout.on("data", (chunk) => {
+        output += chunk.toString();
+        if (output.includes("Reddy’s CareSuite ready")) resolve();
+      });
+    }),
     once(proc, "exit").then(() => {
       throw Error("Server stopped");
     }),
@@ -147,3 +153,4 @@ try {
   await browser?.close();
   proc.kill();
 }
+

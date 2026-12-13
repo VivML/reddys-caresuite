@@ -7,6 +7,7 @@ import pg from "pg";
 import { hash, verify } from "@node-rs/argon2";
 import { randomBytes, createHash } from "node:crypto";
 import { Secret, TOTP } from "otpauth";
+import { readFile } from "node:fs/promises";
 import { allowed, roles, permit, type Row, day } from "../shared";
 import { apply, ensure } from "./domain";
 const token = () => randomBytes(32).toString("hex");
@@ -20,8 +21,11 @@ const otp = (secret: string, email: string) =>
 import { generate } from "./showcase";
 const showcase = process.argv.includes("--showcase");
 const cookie = showcase ? "harborShowcase" : "hms";
+const template = showcase && process.env.RENDER
+  ? new Blob([await readFile("dist/demo-database.tar.gz")], { type: "application/gzip" })
+  : undefined;
 const db: any = showcase
-  ? new PGlite("memory://")
+  ? new PGlite("memory://", template ? { loadDataDir: template } : {})
   : process.env.DATABASE_URL
     ? new pg.Client({ connectionString: process.env.DATABASE_URL })
     : new PGlite(process.env.HMS_MEMORY ? "memory://" : ".data");
