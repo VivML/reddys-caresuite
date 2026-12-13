@@ -51,6 +51,7 @@ async function tx<T>(h: string, work: () => Promise<T>) {
   }
 }
 async function init() {
+  if (showcase) console.log("Showcase: initializing database");
   if (!showcase && process.env.DATABASE_URL) await db.connect();
   for (const q of [
     "do $$ begin if not exists(select 1 from pg_roles where rolname='hms_demo_app') then create role hms_demo_app nologin; end if;end $$",
@@ -75,6 +76,7 @@ async function init() {
   ])
     await sql(q);
   for (const h of ["BAY", "ELM"]) {
+    if (showcase) console.log(`Showcase: initializing hospital ${h}`);
     await sql("insert into tenants values ($1) on conflict do nothing", [h]);
     await tx(h, async () => {
       if ((await sql("select email from staff")).length) return;
@@ -92,6 +94,7 @@ async function init() {
         );
       for (const branch of ["Central", "North"]) {
         if (showcase) {
+          console.log(`Showcase: generating ${h} ${branch}`);
           const demoRecords = generate(h, branch);
           for (let offset = 0; offset < demoRecords.length; offset += 100) {
             await sql(
@@ -99,6 +102,7 @@ async function init() {
               [h, branch, JSON.stringify(demoRecords.slice(offset, offset + 100))],
             );
           }
+          console.log(`Showcase: seeded ${h} ${branch}`);
           continue;
         }
         const changes: Row[] = [];
