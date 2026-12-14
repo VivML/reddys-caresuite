@@ -1,47 +1,213 @@
 # Reddy’s CareSuite
 
-Choose Apollo (BAY) or MediCover (ELM) on the sign-in page. Hospital codes remain stable for existing records.
+Reddy’s CareSuite is a light, role-aware hospital management workspace for Apollo and MediCover. It brings front desk work, clinical work, laboratory work, pharmacy, billing, stores and reports into one connected flow.
 
-**Local synthetic-data prototype only.** No real people, personal records, medical use or financial transactions. Do not expose the server to the internet. The demonstration account combines all duties.
+> **Prototype notice** This project uses fictional records for demonstrations. It is not approved for real patient care, real payments or production use.
 
-Open http://127.0.0.1:4300 and use BAY or ELM, demo@demo.test and HarborDemo!26. Staff accounts use the role in lowercase without spaces followed by @demo.test, e.g. receptionist@demo.test. Same initial demonstration password. DEMO_PASSWORD overrides the default on first initialization only. Use separate browser profiles for concurrent accounts.
+## Open the working demo
 
-## Start from this directory
-Use Node 24 and npm. On Windows PowerShell run
+| Demo | Address | Use |
+| --- | --- | --- |
+| Persistent local workspace | `http://127.0.0.1:4300` | Small starter dataset |
+| Client presentation workspace | `http://127.0.0.1:4301` | Fresh, larger synthetic dataset |
+| Online preview | [reddys-hms.vercel.app](https://reddys-hms.vercel.app/) | Frontend preview while its backend is connected |
 
-    npm.cmd ci
-    npm.cmd run check
-    npm.cmd run build
-    npm.cmd test
-    npm.cmd start
+Demo sign-in uses hospital **Apollo**, email `demo@demo.test` and password `HarborDemo!26`. The same account combines the available demonstration duties so a client can move through the full story quickly. Use fictional data only.
 
-## Render deployment
+## The product in one picture
 
-Create a Render Web Service from this repository. Use `npm ci && npm run check && npm run build` as the build command and `npm start` as the start command. Render supplies `PORT`, and the server binds to `0.0.0.0`. Set `DEMO_PASSWORD` in Render Environment Variables to a private demo password. Use synthetic data only. The local PGlite database is stored on the service filesystem and can reset when the free service restarts or redeploys. Add a separate Render Postgres database and migrate the application before relying on data persistence.
+```mermaid
+flowchart LR
+    A[Sign in] --> B{Choose hospital}
+    B --> C[Apollo]
+    B --> D[MediCover]
+    C --> E{Choose branch}
+    D --> E
+    E --> F[Central]
+    E --> G[North]
+    F --> H[Dashboard]
+    G --> H
+    H --> I[Patients]
+    H --> J[Appointments]
+    H --> K[OPD]
+    H --> L[Laboratory]
+    H --> M[Billing]
+    H --> N[Pharmacy]
+    H --> O[Admissions]
+    H --> P[Stores and Purchases]
+    H --> Q[Reports and Audit]
+```
 
-After the first build only the last command is needed. Stop with Ctrl+C. Run one persistent instance per database. PORT defaults to 4300. The embedded PostgreSQL data lives in .data, ignored by Git. HMS_MEMORY=1 uses temporary storage. Tests use their own disposable database and port. Set BROWSER_TEST=1 after building to add headless Microsoft Edge checks.
+## A patient’s day
 
-Optional standalone demo database (untested) uses compose.yaml. Set POSTGRES_PASSWORD locally and run docker compose up -d. Set DATABASE_URL to the corresponding dedicated PostgreSQL database URI before starting. Startup needs schema and role creation privileges. Never point this at an existing shared database.
+This is the short presentation path. Open each matching menu item in the demo while explaining the hand-off.
 
-## Guided demo
-1. Register a fictional patient. Under Appointments choose Walk in and select a doctor. Call the checked-in patient.
-2. Open OPD. Record vitals, save a draft and order a test. Sign and complete.
-3. In Laboratory collect, receive, enter a result and approve. For a critical result record contact.
-4. In Billing collect the two existing bills. Enter amounts in rupees. View the payment rows for receipts.
-5. Receive a medicine batch and sell by name or barcode for cash. Admit using the available bed. Record a round, start discharge, pay the bed bill, discharge and mark ready.
-6. In Purchases request supplies, approve and receive. Inspect Stores. Check Reports and Audit. Use the account button for MFA and password changes.
+```mermaid
+sequenceDiagram
+    participant R as Reception
+    participant D as Doctor
+    participant L as Laboratory
+    participant C as Cashier
+    participant P as Pharmacy
+    R->>R: Find or register patient
+    R->>R: Book, walk in and check in
+    R->>D: Call patient from queue
+    D->>D: Record vitals and save notes
+    D->>L: Order test
+    L->>L: Collect sample and enter result
+    L-->>D: Approve result and flag critical calls
+    D->>C: Add consultation and test charges
+    C->>C: Collect payment and close drawer
+    C->>P: Patient needs medicine
+    P->>P: Sell from the earliest eligible batch
+```
 
-See docs/PROGRESS.md and docs/TRACEABILITY.md for limitations. Rebuild after frontend edits. API edits require a restart.
-## Client presentation workspace
+## Services by area
 
-Use http://127.0.0.1:4301 with the same seeded sign-in details. From this folder run npm.cmd run build and npm.cmd run showcase. The separate server always uses a fresh memory-only database, even when DATABASE_URL is configured. It creates 1,000 fictional patients, 2,000 appointments, 1,500 OPD visits, 500 laboratory orders, 100 stays, 80 beds and 400 medicine batches. Clinical examples are synthetic. Only the local project UI and code are shared with the persistent workspace. Cookies use separate names and browser storage is separated by port.
+<details>
+<summary>Front desk and patient services</summary>
 
-### Discarding the temporary dataset later
+- Register a patient once and find the shared hospital record from either branch.
+- Search by name or UHID, check duplicate warnings and open the patient profile.
+- Book appointments, accept walk-ins, issue tokens, check in, call, reschedule and mark no-shows.
+</details>
 
-Close the temporary demo tabs. From this project in a second terminal run npm.cmd run showcase:stop or press Ctrl+C in the showcase terminal. This ends the entire temporary server, including all edits and sessions made there. The persistent server has no stop listener. No records in the persistent database are deleted. A new showcase launch regenerates the initial sample scenarios from code. This is disposal of the running dataset, not permanent removal of the generator. Do not delete .data or run database cleanup commands. Browser exports, printouts and screenshots exist independently and must be handled separately. The pre-existing small synthetic seed on port 4300 has not been removed.
+<details>
+<summary>Clinical care and admissions</summary>
 
-### Review
+- Maintain doctor departments, consultation fees, visit length and working hours.
+- Record vitals, BMI, consultation notes, diagnoses, prescriptions and advice.
+- Keep signed notes protected. Corrections are added as amendments with a reason.
+- Manage beds, admissions, rounds, transfers, discharge summaries and cleaning status.
+</details>
 
-- docs/DELIVERY.md contains phase 0–13 deliverables, test gates after each three-phase batch, pricing assumptions and Codex prompts.
-- docs/ACCEPTANCE.md covers all 27 scenarios and 25 definition-of-done items.
-- After building, npm.cmd run test:ui runs headless Edge on a disposable showcase and writes screenshots under test-results.
+<details>
+<summary>Laboratory</summary>
+
+- Move a test through ordered, collected, received, result entry, review and approval.
+- Record result flags and keep a follow-up task for critical results until contact is recorded.
+</details>
+
+<details>
+<summary>Pharmacy, billing and stores</summary>
+
+- Receive medicine batches with expiry, rack, price and quantity.
+- Use the earliest eligible expiry batch first and block sales when stock is insufficient.
+- Create bills, collect cash, UPI, card or bank payments, split a payment, refund and close the drawer.
+- Request supplies, approve purchase orders, receive goods, consume stock and move stock between stores.
+</details>
+
+<details>
+<summary>Reports, administration and audit</summary>
+
+- Filter operational lists, print records and export report data to Excel.
+- Configure hospital details, create staff, choose roles and branches, and deactivate access.
+- Review the event history for branch, account, action and time.
+</details>
+
+## Architecture
+
+```mermaid
+flowchart TB
+    UI[React + Vite interface\nResponsive light UI] --> API[NestJS API\nPOST /api/v1]
+    API --> AUTH[Session and role checks\nArgon2 + optional TOTP]
+    API --> DOMAIN[Domain rules\nqueues, clinical records, stock, billing]
+    DOMAIN --> DATA[(PGlite / PostgreSQL)]
+    DOMAIN --> AUDIT[Additive event history]
+    UI --> EXPORT[Print and Excel export]
+    API --> TENANT[Hospital and branch scope]
+    TENANT --> DATA
+```
+
+The local prototype uses PGlite for a simple self-contained run. A production version should use managed PostgreSQL, separate runtime credentials, backups, recovery testing, stronger role policies and a reviewed deployment configuration.
+
+## Technology choices
+
+| Layer | Choice | Why it is here |
+| --- | --- | --- |
+| Interface | React, Vite, TypeScript | Fast responsive screens with one shared type system |
+| API | NestJS, Express adapter | Clear module boundary and server-side validation |
+| Data | PGlite locally, PostgreSQL target | Easy local demonstration with a path to managed data |
+| Authentication | Argon2 passwords, secure sessions, optional TOTP | Good baseline for the prototype |
+| Exports | Browser print and ExcelJS | Useful client and department outputs |
+| Verification | TypeScript checks, API scenarios, Playwright | Tests workflows and responsive layouts |
+
+## Run it locally
+
+Use Node 24 and npm from this directory.
+
+```powershell
+npm.cmd ci
+npm.cmd run check
+npm.cmd run build
+npm.cmd test
+npm.cmd start
+```
+
+Open `http://127.0.0.1:4300` after `npm.cmd start`.
+
+For the client presentation dataset, run this in a second terminal.
+
+```powershell
+npm.cmd run build
+npm.cmd run showcase
+```
+
+Then open `http://127.0.0.1:4301`. The showcase creates a fresh in-memory dataset. Stop it later with `npm.cmd run showcase:stop` or Ctrl+C. Stopping the showcase disposes of that temporary dataset and does not delete the persistent `.data` database.
+
+## Guided client walkthrough
+
+1. Sign in to Apollo and show the dashboard cards, queue, registrations chart and bed occupancy.
+2. Open Patients, search for a fictional patient and show the duplicate warning before registering a new one.
+3. Open Appointments, use Walk in, Check in and Call.
+4. Open OPD, enter Vitals, save a draft, order a test and complete the note.
+5. Open Laboratory and move the test through collection, receipt, result and approval.
+6. Open Billing, collect a split payment and show the drawer total.
+7. Open Pharmacy and receive a batch, then sell a fictional medicine.
+8. Open Admissions, Stores, Purchases, Reports, Administration and Audit to show the remaining services.
+
+## Chapter coverage
+
+The project maps to all 15 chapters in the supplied hospital guide.
+
+| Chapter | CareSuite area |
+| --- | --- |
+| 1 | Sign-in, branches, sessions and MFA enrollment |
+| 2 | Dashboard, queues, trends, alerts and occupancy |
+| 3 | Patient registration, search and shared identity |
+| 4 | Appointments, walk-ins and queue actions |
+| 5 | Doctors, fees, durations and hours |
+| 6 | OPD, vitals, notes, prescriptions and amendments |
+| 7 | Beds, admissions, rounds, transfers and discharge |
+| 8 | Laboratory order, sample, result and approval flow |
+| 9 | Pharmacy batches, expiry, FEFO and sales |
+| 10 | Billing, split payments, refunds and drawer closing |
+| 11 | Stores, requisitions, purchase orders and receipts |
+| 12 | Filters, print and Excel export |
+| 13 | Administration, staff, roles and audit |
+| 14 | Connected patient-day demonstration and responsive layout |
+| 15 | Tenant scope, role checks, sessions and additive history |
+
+The current implementation is a prototype. The acceptance matrix in [docs/TRACEABILITY.md](docs/TRACEABILITY.md) records what is tested and what still needs work.
+
+## Security and data boundaries
+
+- The sample data is fictional and must stay fictional.
+- Hospital and branch are carried through every operation.
+- Passwords are hashed with Argon2. Sessions use random cookies and stored digests.
+- Two-step sign-in can be enrolled in the account area.
+- Signed notes, vitals and issued bills are treated as history. Corrections are additive.
+- Real deployment still needs recovery codes, stronger MFA recovery, production TLS, managed secrets, read-audit coverage, backup restore tests, dependency review and a formal security review.
+
+## Project documents
+
+- [docs/SRS.md](docs/SRS.md) contains the full requirements baseline.
+- [docs/TRACEABILITY.md](docs/TRACEABILITY.md) maps the 15 chapters to implementation and evidence.
+- [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) records workflow scenarios and open items.
+- [docs/DELIVERY.md](docs/DELIVERY.md) contains phases 0–13, release gates and Codex prompts.
+- [Reddys-CareSuite.pdf](../Reddys-CareSuite.pdf) is the client-friendly visual guide when it is available beside the repository.
+
+## Current status
+
+The local connected prototype is ready for a synthetic client walkthrough. Cloud deployment, durable production data, backup recovery, real patient privacy controls and production acceptance remain open work. The Vercel preview currently serves the frontend while its API backend is being adapted.
+
